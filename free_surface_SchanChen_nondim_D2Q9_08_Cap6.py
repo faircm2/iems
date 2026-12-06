@@ -87,7 +87,7 @@ class FlowConfig:
     ADD_SURFACE_TENSION_FORCE: int = 1
     WRITE_TO_GITHUB: bool = False
     ENFORCE_MASS_CONSERVATION: bool = True
-    ENABLE_PHI_CLIPPING: bool = True
+    ENABLE_PHI_CLIPPING: bool = False
 
     # --- Derived quantities ---
     @property
@@ -411,82 +411,6 @@ debug_log('INIT', 'c=%(c).2f', extra=dict(c=c))
 # Configurations
 # ──────────────────────────────────────────────────────────────────────────────────────────
 # 0.1 Proof of Principle (POP) - STEP
-PROOF_STEP1 = FlowConfig(
-    name="Proof: Step1",
-    dx=dx, dt=dt,
-    n_dx=n_dx, CF=CF,
-    a=1.0, b=6.7, T=3.5e-2,
-    tau_f=2.5, tau_g=1.0,
-    Kf = 1e-6 * n_dx**2, Kg=1e-6 * n_dx**2,
-    epsilon_cutoff=1e-4,
-    MULTIPLES=1,
-    vf_capillaryForceMultiplier=1.0,
-    vf_W = 4,
-    vf_sigma = 0.001,
-    vf_theta = 60.0    
-)
-
-PROOF_STEP2 = FlowConfig(
-    name="Proof: Step2",
-    dx=dx, dt=dt,
-    n_dx=n_dx, CF=CF,
-    a=1.0, b=6.7, T=3.5e-2,
-    tau_f=1.5, tau_g=1.0,
-    #Kf=0.008, Kg=1e-6 * n_dx**2,
-    Kf=0.0008, Kg=1e-6 * n_dx**2,
-    epsilon_cutoff=1e-4,
-    MULTIPLES=8*8,
-    vf_capillaryForceMultiplier=1.0,    
-    vf_W = 4,
-    vf_sigma = 0.001,
-    vf_theta = 60.0
-)
-
-PROOF_STEP3 = FlowConfig(
-    name="Proof: Step3",
-    dx=dx, dt=dt,
-    n_dx=n_dx, CF=CF,
-    a=1.0, b=6.7, T=3.5e-2,
-    tau_f=2.5, tau_g=1.0,
-    Kf=0.008, Kg=1e-6 * n_dx**2,
-    epsilon_cutoff=1e-4,
-    MULTIPLES=8*8,
-    vf_capillaryForceMultiplier=1.0,    
-    vf_W = 4,
-    vf_sigma = 0.001,
-    vf_theta = 60.0
-)
-
-PROOF_STEP4 = FlowConfig(
-    name="Proof: Step4",
-    dx=dx, dt=dt,
-    n_dx=n_dx, CF=CF,
-    a=1.0, b=6.7, T=3.5e-2,
-    tau_f=1.0, tau_g=1.0,
-    Kf=0.008, Kg=1e-6 * n_dx**2,
-    epsilon_cutoff=1e-4,
-    MULTIPLES=8,
-    vf_capillaryForceMultiplier=1.0,    
-    vf_W = 4,
-    vf_sigma = 0.001,
-    vf_theta = 60.0
-)
-
-PROOF_STEP5 = FlowConfig(
-    name="Proof: Step5",
-    dx=dx, dt=dt,
-    n_dx=n_dx, CF=CF,
-    a=1.0, b=6.7, T=3.5e-2,
-    tau_f=0.9, tau_g=1.0,
-    Kf=0.008, Kg=1e-6 * n_dx**2,
-    epsilon_cutoff=1e-4,
-    MULTIPLES=8,
-    vf_capillaryForceMultiplier=1.0,    
-    vf_W = 4,
-    vf_sigma = 0.001,
-    vf_theta = 60.0
-)
-
 PROOF_STEP6 = FlowConfig(
     name="Proof: Step6",
     dx=dx, dt=dt,
@@ -500,51 +424,6 @@ PROOF_STEP6 = FlowConfig(
     vf_W = 4,
     vf_sigma = 0.001,
     vf_theta = 0.0
-)
-
-PROOF_STEP7 = FlowConfig(
-    name="Proof: Step7",
-    dx=dx, dt=dt,
-    n_dx=n_dx, CF=CF,
-    a=1.0, b=6.7, T=3.5e-2,
-    tau_f=2.5, tau_g=1.0,
-    Kf=0.05, Kg=1e-6 * n_dx**2,
-    epsilon_cutoff=1e-4,
-    MULTIPLES=8*8,
-    vf_capillaryForceMultiplier=1.0,    
-    vf_W = 4,
-    vf_sigma = 0.001,
-    vf_theta = 60.0
-)
-
-PROOF_STEP8 = FlowConfig(
-    name="Proof: Step8",
-    dx=dx, dt=dt,
-    n_dx=n_dx, CF=CF,
-    a=1.0, b=6.7, T=3.5e-2,
-    tau_f=2., tau_g=1.0,
-    Kf=0.05, Kg=1e-6 * n_dx**2,
-    epsilon_cutoff=1e-4,
-    MULTIPLES=8*8,
-    vf_capillaryForceMultiplier=1.0,    
-    vf_W = 4,
-    vf_sigma = 0.001,
-    vf_theta = 60.0
-)
-
-PROOF_STEP9 = FlowConfig(
-    name="Proof: Step9",
-    dx=dx, dt=dt,
-    n_dx=n_dx, CF=CF,
-    a=1.0, b=6.7, T=3.5e-2,
-    tau_f=1.8, tau_g=1.0,
-    Kf=0.05, Kg=1e-6 * n_dx**2,
-    epsilon_cutoff=1e-4,
-    MULTIPLES=8*8,
-    vf_capillaryForceMultiplier=1.0,    
-    vf_W = 4,
-    vf_sigma = 0.001,
-    vf_theta = 60.0
 )
 
 # 0.2 Proof of Principle (POP) - inclined channel
@@ -569,12 +448,8 @@ CAPILLARY_PROOF = FlowConfig(
     dx=dx, dt=dt,
     n_dx=n_dx, alpha=0, CF=CF,
     a=1.0, b=6.7, T=3.5e-2,
-    #tau_f=1.5, tau_g=1.0,
-    tau_f=1.5, tau_g=1.0,
-    #Kf=0.5 * dx**2, Kg=1e-5 * dx**2,
-    #Kf=0.5*dx**2 -> 0.08*dx**2
-    #Kg=2.5e-4*dx**2 -> 1e-5*dx**2 -> 1e-7*dx**2
-    Kf=0.002, Kg=1e-6 * n_dx**2,
+    tau_f=1.0, tau_g=1.0,
+    Kf=0.5, Kg=1e-6 * n_dx**2,
     epsilon_cutoff=1e-4,
     #make xi and vf_W the same
     xi = 6, #4, previously was 6    
@@ -600,38 +475,6 @@ CAPILLARY_WAVE = FlowConfig(
     epsilon_cutoff=1e-4,
     vf_capillaryForceMultiplier=1,
     MULTIPLES=1,    
-    vf_W = 4,
-    vf_sigma = 0.001,
-    vf_theta = 60.0
-)
-
-# §3.2 Droplet collision
-DROPLET_COLLISION = FlowConfig(
-    name="Droplet collision",
-    dx=dx, dt=dt,
-    n_dx=n_dx, CF=CF,
-    a=1.0, b=6.7, T=3.5e-2,
-    tau_f=1.0, tau_g=1.0,
-    Kf=0.5 * n_dx**2, Kg=20.0,
-    epsilon_cutoff=1e-4,
-    vf_capillaryForceMultiplier=1,
-    MULTIPLES=1,        
-    vf_W = 4,
-    vf_sigma = 0.001,
-    vf_theta = 60.0
-)
-
-# §3.3 Bubble flow
-BUBBLE_FLOW = FlowConfig(
-    name="Bubble flow",
-    dx=dx, dt=dt,
-    n_dx=n_dx, CF=CF,
-    a=1.0, b=1.0, T=2.93e-1,
-    tau_f=1.0, tau_g=1.0,
-    Kf=0.08 * n_dx**2, Kg=1e-7 * n_dx**2,
-    epsilon_cutoff=1e-5,
-    vf_capillaryForceMultiplier=1,
-    MULTIPLES=1,        
     vf_W = 4,
     vf_sigma = 0.001,
     vf_theta = 60.0
@@ -754,8 +597,8 @@ def gradient_p(p):
 
 #Inamuro eq(12): first derivatives - partial dphi/dx_a, du_b/dx_a, drho/dx_a
 def c_first_derivative0(lamda, n_dx=1.0, n_dy=1.0):
-    scale_x = (8/14) / (10 * n_dx)
-    scale_y = (8/14) / (10 * n_dy)
+    scale_x = 1 / (6 * n_dx)
+    scale_y = 1 / (6 * n_dy)
 
     neigh_c_x = c[1:9, 0]
     neigh_c_y = c[1:9, 1]
@@ -763,7 +606,7 @@ def c_first_derivative0(lamda, n_dx=1.0, n_dy=1.0):
     roll_axes = (0, 1)
 
     shifted_neighbors = [
-        np.roll(lamda, shift=(c[k+1, 0], c[k+1, 1]), axis=roll_axes) for k in range(8) 
+        np.roll(lamda, shift=(-c[k+1, 0], -c[k+1, 1]), axis=roll_axes) for k in range(8)
     ]
     neighbors_stack = np.stack(shifted_neighbors, axis=0)
 
@@ -813,69 +656,9 @@ def c_laplacian(lamda, n_dx=1.0, n_dy=1.0):
     """
     Compute ∇²λ = ∂²λ/∂x² + ∂²λ/∂y² using Eq. (13) for each direction
     """
-    d2lamda_dx2, d2lamda_dy2 = c_second_derivative(lamda, n_dx, n_dy)
-    laplacian = d2lamda_dx2 + d2lamda_dy2
+    laplacian = c_second_derivative(lamda, n_dx, n_dy)[0]
 
-    d2lamda_dx2_old, d2lamda_dy2_old = c_second_derivative(lamda, n_dx, n_dy)
-    laplacian_old = d2lamda_dx2_old + d2lamda_dy2_old
-
-    if iteration == 0 or iteration==(fc.TOTAL_ITERATIONS - 1) or iteration % 100 == 0:
-        # Check if there is any difference
-        diff_exists = not np.allclose(laplacian, laplacian_old)
-        # Maximum absolute difference
-        max_diff = np.max(np.abs(laplacian - laplacian_old))
-
-        print(f"c_laplacian - max_diff: {max_diff}")
-    
     return laplacian
-
-
-def zhang_gradient(__phi):
-    cs2 = Cs**2
-    Ny, Nx = __phi.shape
-    grad_x = np.zeros((Ny, Nx))
-    grad_y = np.zeros((Ny, Nx))
-    
-    for i in range(9):
-        cx, cy = c[i]
-        phi_shifted = np.roll(np.roll(__phi, cx, axis=0), cy, axis=1)
-        
-        grad_x += E[i] * cx * phi_shifted
-        grad_y += E[i] * cy * phi_shifted
-    
-    prefactor = 1.0 / cs2  # 3.0
-    grad_x *= prefactor
-    grad_y *= prefactor
-    
-    return grad_x, grad_y
-
-
-def zhang_laplacian(__phi):
-    """
-    Computes the Laplacian ∇²φ using the Zhang-style D2Q9 isotropic stencil.
-    
-    Formula (lattice units): 
-    ∇²φ = (2 / cs²) ⋅ Σᵢ Eᵢ ⋅ (φ(x + cᵢ) − φ(x))
-    
-    Parameters:
-        __phi : 2D numpy.ndarray (Ny, Nx)
-    
-    Returns:
-        lap : 2D numpy.ndarray (Ny, Nx)
-    """
-    cs2 = Cs**2
-    Ny, Nx = __phi.shape
-    lap = np.zeros((Ny, Nx))
-    
-    for i in range(1, 9):  # i=0 term cancels
-        cx, cy = c[i]
-        phi_shifted = np.roll(np.roll(__phi, cx, axis=0), cy, axis=1)
-        
-        lap += E[i] * (phi_shifted - __phi)
-    
-    lap *= (2.0 / cs2)     # usually 6.0
-    
-    return lap
 
 
 #Inamuro eq(9): Gab - shear terms
@@ -1016,6 +799,9 @@ def ph(hn, _rho, u_ckl_star, iteration, n_dx=1.0, n_dy=1.0):
         div_u = div_u_raw / (1.0 + max_div_u)  # Normalize/damp extremes
     else:
         div_u = div_u_raw
+
+    div_u[:, [0, Yn+1]] = 0.0  # Enforce no div at walls
+    div_u[[0, Xn+1], :] = div_u[[1, Xn], :]  # Extrapolate periodic but clamp        
     div_u_exp = div_u[np.newaxis, :, :]
     ##################################################################################################
     forcing_like_term = (1.0 / 3.0) * E_exp * div_u_exp * n_dx  # (9, nx, ny)
@@ -1044,6 +830,12 @@ def ph(hn, _rho, u_ckl_star, iteration, n_dx=1.0, n_dy=1.0):
         for i in range(8)
     ]
     hn_plus1[1:9] = np.stack(streamed_neighbors, axis=0)  # (8, nx, ny) -> assign
+
+    # Neumann BC at solid left/right walls
+    p_left  = np.sum(hn_plus1[:, 1,  :], axis=0)
+    p_right = np.sum(hn_plus1[:, Xn, :], axis=0)
+    hn_plus1[:, 0,    :] = E[:, np.newaxis] * p_left[np.newaxis,  :]
+    hn_plus1[:, Xn+1, :] = E[:, np.newaxis] * p_right[np.newaxis, :]    
 
     # Update pressure from streamed hn_plus1
     _p_new = np.sum(hn_plus1, axis=0)
@@ -1311,11 +1103,11 @@ def bounceBackTopBottom_conservation(fc, iteration, __fi, __gi, nx, ny):
     __gi[2, 1:nx+1, 1] = __gi[4, 1:nx+1, 0]
 
     # diagonal reflections with horizontal shift
-    __fi[5, 1:nx+1, 1] = np.roll(__fi[7, 1:nx+1, 0], 1)   # NE ← SW, shift right
-    __gi[5, 1:nx+1, 1] = np.roll(__gi[7, 1:nx+1, 0], 1)
+    __fi[5, 1:nx+1, 1] = np.roll(__fi[7, :, 0], 1)[1:nx+1]   # NE ← SW, shift right
+    __gi[5, 1:nx+1, 1] = np.roll(__gi[7, :, 0], 1)[1:nx+1]
 
-    __fi[6, 1:nx+1, 1] = np.roll(__fi[8, 1:nx+1, 0], -1)  # NW ← SE, shift left    
-    __gi[6, 1:nx+1, 1] = np.roll(__gi[8, 1:nx+1, 0], -1)
+    __fi[6, 1:nx+1, 1] = np.roll(__fi[8, :, 0], -1)[1:nx+1]  # NW ← SE, shift left    
+    __gi[6, 1:nx+1, 1] = np.roll(__gi[8, :, 0], -1)[1:nx+1]
 
 
     # upper wall (y=ny) - no-slip halfway bounce-back
@@ -1324,11 +1116,11 @@ def bounceBackTopBottom_conservation(fc, iteration, __fi, __gi, nx, ny):
     __gi[4, 1 : nx + 1, ny] = __gi[2, 1 : nx + 1, ny + 1]
 
     # diagonal reflections with horizontal shift
-    __fi[7, 1 : nx + 1, ny] = np.roll(__fi[5, 1 : nx + 1, ny + 1], -1)  # SW ← NE, shift left
-    __gi[7, 1 : nx + 1, ny] = np.roll(__gi[5, 1 : nx + 1, ny + 1], -1)
+    __fi[7, 1 : nx + 1, ny] = np.roll(__fi[5, :, ny + 1], -1)[1:nx+1]  # SW ← NE, shift left
+    __gi[7, 1 : nx + 1, ny] = np.roll(__gi[5, :, ny + 1], -1)[1:nx+1]
 
-    __fi[8, 1 : nx + 1, ny] = np.roll(__fi[6, 1 : nx + 1, ny + 1], 1)   # SE ← NW, shift right
-    __gi[8, 1 : nx + 1, ny] = np.roll(__gi[6, 1 : nx + 1, ny + 1], 1)
+    __fi[8, 1 : nx + 1, ny] = np.roll(__fi[6, :, ny + 1], 1)[1:nx+1]   # SE ← NW, shift right
+    __gi[8, 1 : nx + 1, ny] = np.roll(__gi[6, :, ny + 1], 1)[1:nx+1]
 
     if iteration in iterationsOfInterest:
         __phi = phi(fc, __fi)
@@ -1344,12 +1136,12 @@ def bounceBackLeftRight_conservation(fc, iteration, __fi, __gi, nx, ny):
     __gi[1, 1, 1:ny+1] = __gi[3, 0, 1:ny+1]
 
     #f[1 : nx + 1, 1, 5] = np.roll(f[1 : nx + 1, 0, 7], 1)
-    __fi[5, 1, 1:ny+1] = np.roll(__fi[7, 0, 1:ny+1], 1)      # NE ← SW
-    __gi[5, 1, 1:ny+1] = np.roll(__gi[7, 0, 1:ny+1], 1)    
+    __fi[5, 1, 1:ny+1] = np.roll(__fi[7, 0, :], 1)[1:ny+1]      # NE ← SW
+    __gi[5, 1, 1:ny+1] = np.roll(__gi[7, 0, :], 1)[1:ny+1]    
 
     #f[1 : nx + 1, 1, 6] = np.roll(f[1 : nx + 1, 0, 8], -1)
-    __fi[8, 1, 1:ny+1] = np.roll(__fi[6, 0, 1:ny+1], -1)      # SE ← NW
-    __gi[8, 1, 1:ny+1] = np.roll(__gi[6, 0, 1:ny+1], -1)    
+    __fi[8, 1, 1:ny+1] = np.roll(__fi[6, 0, :], -1)[1:ny+1]      # SE ← NW
+    __gi[8, 1, 1:ny+1] = np.roll(__gi[6, 0, :], -1)[1:ny+1]       
 
 
     # Right wall (x=nx) - no-slip halfway bounce-back
@@ -1357,11 +1149,11 @@ def bounceBackLeftRight_conservation(fc, iteration, __fi, __gi, nx, ny):
     __gi[3, nx, 1:ny+1] = __gi[1, nx+1, 1:ny+1]
 
     # Diagonal reflections with vertical shift
-    __fi[7, nx, 1:ny+1] = np.roll(__fi[5, nx+1, 1:ny+1], -1)  # SW ← NE, shift down
-    __gi[7, nx, 1:ny+1] = np.roll(__gi[5, nx+1, 1:ny+1], -1)
+    __fi[7, nx, 1:ny+1] = np.roll(__fi[5, nx+1, :], -1)[1:ny+1]  # SW ← NE, shift down
+    __gi[7, nx, 1:ny+1] = np.roll(__gi[5, nx+1, :], -1)[1:ny+1]
 
-    __fi[6, nx, 1:ny+1] = np.roll(__fi[8, nx+1, 1:ny+1], 1)   # NW ← SE, shift up
-    __gi[6, nx, 1:ny+1] = np.roll(__gi[8, nx+1, 1:ny+1], 1)
+    __fi[6, nx, 1:ny+1] = np.roll(__fi[8, nx+1, :], 1)[1:ny+1]   # NW ← SE, shift up
+    __gi[6, nx, 1:ny+1] = np.roll(__gi[8, nx+1, :], 1)[1:ny+1]
 
     return __fi, __gi
 
@@ -1528,440 +1320,6 @@ def get_iterations_of_interest(total_iterations, no_slices=51, exp_factor=3.0):
     return all_iters[:no_slices]
 
 
-def calc_phi_w(phi_f, thetaCap, n_dx):
-    """
-    Compute wet-node wall value __phi_w using Zhang's Eq. (10)
-    
-    Parameters
-    ----------
-    phi_f : float or array
-        Value(s) at first fluid node(s)
-    theta : float
-        cos(contact angle) from Zhang Eq. (11)
-    dx : float
-        lattice spacing
-    
-    Returns
-    -------
-    __phi_w : float or array
-        Value(s) at wall node
-    """
-    discriminant = (thetaCap + 1.0/n_dx)**2 - 4.0 * thetaCap * phi_f / n_dx
-    __phi_w = ((thetaCap + 1.0/n_dx) - np.sqrt(discriminant)) / (2.0 * thetaCap)
-    
-    return __phi_w
-
-
-def phi_s(_phi_p, theta, thetaCap, n_dx):
-    """
-    Compute solid node in wall value __phi_s using Zhang's Eq. (32)
-    It's the same as the ghost node
-    
-    Parameters
-    ----------
-    phi_f : float or array
-        Value(s) at first fluid node(s)
-    theta : float
-        cos(contact angle) from Zhang Eq. (11)
-    dx : float
-        lattice spacing
-    
-    Returns
-    -------
-    __phi_w : float or array
-        Value(s) at wall node
-    """
-    h = n_dx/2.0
-    s = n_dx/2.0
-    discriminant = (1.0 + h*thetaCap - np.sqrt( (1.0+h*thetaCap)**2 - 4.0*h*thetaCap*_phi_p) )
-
-    if theta != 90:
-        __phi_s = ((s+h)/(2.0*h**2*thetaCap)) * discriminant - (s/h)*_phi_p
-    else:
-        __phi_s = _phi_p
-    
-    return __phi_s
-
-
-def normalizePhiExt(fc, _phi):  
-    """
-    Normalize _phi to [0,1] using Zhang scheme cut-offs.
-    Optionally clips _phi to [fc.phi_star_G, fc.phi_star_L] before normalization.
-
-    Returns normalized phi and the cut-off values for potential denormalization.
-    """
-    # Clip _phi to the cut-off values
-    _phi_clipped = np.clip(_phi, fc.phi_star_G, fc.phi_star_L)
-
-    # Normalize to [0,1]
-    phi_n_ = (_phi_clipped - fc.phi_star_G) / (fc.phi_star_L - fc.phi_star_G)
-
-    return phi_n_, fc.phi_star_G, fc.phi_star_L
-
-
-def denormalizePhiExt(fc, phi_n, phi_min=None, phi_max=None):
-    """
-    Denormalize normalized phi (phi_n in [0,1]) back to original scale.
-    
-    Parameters
-    ----------
-    fc : object
-        Fluid constants container (used for default phi_star_G / phi_star_L).
-    phi_n : ndarray
-        Normalized phi array (values in [0,1]).
-    phi_min : float, optional
-        Minimum phi value used for denormalization. Defaults to fc.phi_star_G.
-    phi_max : float, optional
-        Maximum phi value used for denormalization. Defaults to fc.phi_star_L.
-
-    Returns
-    -------
-    phi_orig : ndarray
-        Denormalized phi in original scale.
-    """
-    if phi_min is None:
-        phi_min = fc.phi_star_G
-    if phi_max is None:
-        phi_max = fc.phi_star_L
-
-    # Linear denormalization
-    phi_orig = phi_n * (phi_max - phi_min) + phi_min
-    return phi_orig
-
-
-def normalizePhi0(fc, _phi):  
-    phi_min = np.min(_phi)
-    phi_max = np.max(_phi)
-    if phi_max == phi_min:
-        return np.zeros_like(_phi)
-    phi_n = (_phi - phi_min) / (phi_max - phi_min)
-    return phi_n, phi_min, phi_max  # Return min/max for denormalization
-
-
-def denormalizePhi0(fc, phi_n, phi_min, phi_max):
-    phi_dn = phi_min + phi_n * (phi_max - phi_min)
-    return phi_dn
-
-
-def compContactAngle(fc):
-    cos_theta = np.cos(fc.vf_theta_rad)
-    #vf_beta = (12.0 * self.vf_sigma) / self.vf_W
-    #vf_kappa = (3.0 * self.vf_sigma * self.vf_W) / 2.0  
-    _compContactAngle = -np.sqrt(2*fc.vf_beta/fc.vf_kappa) * cos_theta
-    return _compContactAngle
-
-
-#Chemical potential acc. Zhang eq(6)
-def chemical_potential_Zhang(fc, _phi): #st_mu_phi
-    """
-    Zhang eq(6): Compute checmial potential μϕ
-    μϕ = 4βϕ(ϕ - 1)(ϕ - 0.5) - κ∇2ϕ
-    """
-    term1 = 4 * fc.vf_beta * _phi*(_phi - 1.0) * (_phi - 0.5)
-    #term3 = c_laplacian(_phi)
-    term2 = zhang_laplacian(_phi)
-    _mu_phi =  term1 -  fc.vf_kappa * term2
-    return _mu_phi
-
-
-# ────────────────────────────────────────────────
-# Tangent vector m (vector output)
-# ────────────────────────────────────────────────
-
-def m_vector(fc, wall):
-    """
-    Returns the capillary vector m at wall, with inversion for left and right walls.
-    Uses local variables before returning for easier debugging.
-    """
-    # Get original vector from the existing m_vector function
-    theta = fc.vf_theta_rad
-    phi = np.pi/2 - theta  # angle relative to wall normal
-
-    if wall == 'bottom':
-        m_bottom = np.array([0, 1])
-        return m_bottom
-    elif wall == 'top':
-        m_top = np.array([0, -1])
-        return m_top
-    elif wall == 'left':
-        n = np.array([1, 0])
-        t = np.array([0, 1])
-        m = n * np.cos(phi) - t * np.sin(phi)
-        # invert the vector
-        m_left = -m / np.linalg.norm(m)
-        return m_left
-    elif wall == 'right':
-        n = np.array([-1, 0])
-        t = np.array([0, 1])
-        m = n * np.cos(phi) - t * np.sin(phi)
-        # invert the vector
-        m_right = -m / np.linalg.norm(m)
-        return m_right
-    else:
-        raise ValueError("Wall must be 'bottom','top','left','right'")
-
-
-# Quick aliases
-m_left   = lambda fc: m_vector(fc, "left")
-m_right  = lambda fc: m_vector(fc, "right")
-m_bottom = lambda fc: m_vector(fc, "bottom")
-m_top    = lambda fc: m_vector(fc, "top")
-
-
-def zhang_weight_function(fc, __phi, eps=1e-12):
-    __phi = np.asarray(__phi)
-
-    w = np.zeros_like(__phi, dtype=float)
-    mask = (__phi > eps) & (__phi < 1.0 - eps)
-
-    w[mask] = (
-        (3.0 * fc.vf_sigma / 8.0)
-        * ((2.0 * __phi[mask] - 1.0) ** 2 - 1.0) ** 2
-        / (__phi[mask] * (1.0 - __phi[mask]))
-    )
-
-    return w
-
-
-def zhang_fc(fc, _phi):
-    """
-    Compute Zhang surface tension force at walls.
-    
-    Parameters
-    ----------
-    fc : object
-        Contains fluid properties, e.g., vf_sigma.
-    _phi : np.ndarray
-        Phase field, shape (Xn+2, Yn+2)
-
-    Returns
-    -------
-    _fc : np.ndarray
-        Force array, shape (2, Xn+2, Yn+2)
-    """
-    #dphidx, dphidy = c_first_derivative0(_phi)
-    dphidx, dphidy = zhang_gradient(_phi)
-
-    _fc = np.zeros((_phi.shape[0], _phi.shape[1], 2), dtype=np.float64)
-
-    # --- LEFT WALL ---
-    i = 1
-    j = np.arange(1, Yn+1)
-    m = m_left(fc)
-    delta_x, delta_y = 0.0, n_dy
-    abs_phi = np.abs(dphidx[i, j]) * delta_x + np.abs(dphidy[i, j]) * delta_y
-    w = zhang_weight_function(fc, _phi[i, j])
-    val_left = (w * abs_phi)[:, None] * m[None, :]
-    _fc[i, j, :] = val_left
-
-    # --- RIGHT WALL ---
-    i = Xn
-    j = np.arange(1, Yn+1)
-    m = m_right(fc)
-    delta_x, delta_y = 0.0, n_dy
-    abs_phi = np.abs(dphidx[i, j]) * delta_x + np.abs(dphidy[i, j]) * delta_y
-    w = zhang_weight_function(fc, _phi[i, j])
-    val_right = (w * abs_phi)[:, None] * m[None, :]
-    _fc[i, j, :] = val_right
-
-    # --- BOTTOM WALL ---
-    j = 1
-    i = np.arange(1, Xn+1)
-    m = m_bottom(fc)
-    delta_x, delta_y = 1.0, 0.0
-    abs_phi = np.abs(dphidx[i, j]) * delta_x + np.abs(dphidy[i, j]) * delta_y
-    w = zhang_weight_function(fc, _phi[i, j])
-    val_bottom = (w * abs_phi)[:, None] * m[None, :]
-    _fc[i, j, :] = val_bottom
-
-    # --- TOP WALL ---
-    j = Yn
-    i = np.arange(1, Xn+1)
-    m = m_top(fc)
-    delta_x, delta_y = 1.0, 0.0
-    abs_phi = np.abs(dphidx[i, j]) * delta_x + np.abs(dphidy[i, j]) * delta_y
-    w = zhang_weight_function(fc, _phi[i, j])
-    val_top = (w * abs_phi)[:, None] * m[None, :]
-    _fc[i, j, :] = val_top
-
-    return np.transpose(_fc, (2, 0, 1))  # <-- change here
-
-
-def set_solid_nodes(iteration, fc, _phi):
-    #2. viscous force - adaptation of Zhang et al. eq(5), with μ_phi exchanged for μ_c
-    #fc.vf_kappa = 3 * fc.vf_sigma * fc.vf_W / 2
-    #fc.vf_beta = 12 * fc.vf_sigma / fc.vf_W
-
-    # ------- Capillary effect (wetting on bottom, left, and right walls only) -------
-    # n = ∇ϕ|∇ϕ∣
-
-    __phi = _phi.copy()
-
-
-
-    #normalization test
-    #_phi_n, _phi_min, _phi_max = normalizePhi0(fc, __phi)
-    _phi_n, _phi_min, _phi_max = normalizePhiExt(fc, __phi)
-    #_phi_post = denormalizePhi0(fc, _phi_n, _phi_min, _phi_max)
-    _phi_post = denormalizePhiExt(fc, _phi_n, _phi_min, _phi_max)
-
-    diff = __phi - _phi_post
-    max_diff = np.max(np.abs(diff))
-
-    tol =  1e-6  # or 1e-9 if you prefer, 1e-12
-
-    if max_diff > tol:
-        print("# ───── normalization test ─────────────────────────────────────")
-        print("WARNING: normalization round-trip error")
-        print(f"max |phi - phi_post| = {max_diff:.3e}")
-        print(f"tolerance            = {tol:.1e}")
-
-        idx = np.unravel_index(np.argmax(np.abs(diff)), diff.shape)
-        print("worst index:", idx)
-        print("__phi      =", __phi[idx])
-        print("_phi_post =", _phi_post[idx])
-        print("# ──────────────────────────────────────────────────────────────")        
-    #else:
-    #    print(f"OK: normalization within tolerance ({tol:.1e})")
-
-    
-    # Step 1: Normalize phi once (shared for all walls)
-    #_phi_n, _phi_min, _phi_max = normalizePhi0(fc, __phi)
-    _phi_n, _phi_min, _phi_max = normalizePhiExt(fc, __phi)
-
-    # Contact angle (same for all solid walls — modify later if needed)
-    thetaCap = compContactAngle(fc)
-
-    # === Top wall (y=1) ===
-    _phi_p_n_top = _phi_n[:, Yn]                    # 1. fluid node inside
-    _phi_s_n_top = phi_s(_phi_p_n_top, fc.vf_theta, thetaCap, n_dx)   
-
-    # === Bottom wall (y=1) ===
-    _phi_p_n_bottom = _phi_n[:, 1]                    # 1. fluid node inside
-    _phi_s_n_bottom = phi_s(_phi_p_n_bottom, fc.vf_theta, thetaCap, n_dx)           
-
-    # === Left wall (x=1) ===
-    _phi_p_n_left = _phi_n[1, :]                    # 1. fluid node inside
-    _phi_s_n_left = phi_s(_phi_p_n_left, fc.vf_theta, thetaCap, n_dx)                   
-
-    # === Right wall (x=Xn) ===
-    _phi_p_n_right = _phi_n[Xn, :]                    # 1. fluid node inside
-    _phi_s_n_right = phi_s(_phi_p_n_right, fc.vf_theta, thetaCap, n_dx)                           
-
-
-    # Step 2: Denormalize back to Inamuro scale
-    _phi_s_top = denormalizePhi0(fc, _phi_s_n_top, _phi_min, _phi_max)
-    _phi_s_bottom = denormalizePhi0(fc, _phi_s_n_bottom, _phi_min, _phi_max)
-    _phi_s_left   = denormalizePhi0(fc, _phi_s_n_left,   _phi_min, _phi_max)
-    _phi_s_right  = denormalizePhi0(fc, _phi_s_n_right,  _phi_min, _phi_max)
-
-
-    if iteration in iterationsOfInterest:
-        _base = (Yn + 2) // 2
-
-        node_data = []
-
-        for _offset in [4,3,2,1,0,-1,-2,-3,-4]:
-            result = calc_node_s_diff(iteration, _base, _offset, _phi_s_left, _phi)
-            node_data.append(result)
-
-        plotter.plot_left_wall_all_nodes(iteration, node_data) 
-
-
-    # Step 3: Assign to solid wall nodes only
-    # Top wall
-    __phi[:, Yn+1] = _phi_s_top  # current x=Xn+1  
-    _phi_n[:, Yn+1] = _phi_s_n_top  # current x=Xn+1  
-
-    # Bottom wall
-    __phi[:, 0]  = _phi_s_bottom   # bottom
-    _phi_n[:, 0]  = _phi_s_n_bottom   # bottom
-
-    # Left wall
-    __phi[0, :] = _phi_s_left   # current x=0
-    _phi_n[0, :] = _phi_s_n_left   # current x=0
-
-    # Right wall
-    __phi[Xn+1, :] = _phi_s_right  # current x=Xn+1  
-    _phi_n[Xn+1, :] = _phi_s_n_right  # current x=Xn+1  
-
-    return __phi, _phi_n
-
-
-def calc_node_s_diff(iteration, _base, offset, _phi_s, _phi):
-    _pos = _base + offset
-
-    _pos_0 = _phi_s[_pos]
-    _pos_1 = _phi[1, _pos]
-    _pos_2 = _phi[2, _pos]
-    _pos_3 = _phi[3, _pos]
-    _pos_4 = _phi[4, _pos]
-    _pos_5 = _phi[5, _pos]
-    _pos_6 = _phi[6, _pos]
-
-    _diff_0 = _pos_0 - _phi[0, _pos]
-
-    lstNodes = [_pos_0, _pos_1, _pos_2, _pos_3, _pos_4, _pos_5, _pos_6]
-
-    print(f"Node: {_pos}; {_pos_0}; [diff: {_diff_0}]; "
-          f"{_pos_1}; {_pos_2}; {_pos_3}; {_pos_4}; {_pos_5}; {_pos_6}")
-
-    return offset, lstNodes, _diff_0
-
-
-def calc_capillary_force(iteration, fc, __phi, _phi_n ):
-    _zhang_fc_phi_n = zhang_fc(fc, _phi_n)
-    if iteration in iterationsOfInterest:
-        print(f"θ={fc.vf_theta:3.0f} | left-wall Fy (mean at interface height): "
-            f"{np.mean(zhang_surface_tension_force[1,1,yc-5:yc+5]):+.3e}  "
-            f"(should be negative for θ>90°)")
-        
-    _zhang_fc_phi = zhang_fc(fc, __phi)
-    #if ADD_METRICS and (iteration == 0 or iteration == (fc.TOTAL_ITERATIONS - 1) or iteration % 100 == 0):
-    if ADD_METRICS and iteration in iterationsOfInterest:
-        fcBounds_left.append((iteration,
-                        _zhang_fc_phi_n[0,1,:].copy(), # norm. left-x
-                        _zhang_fc_phi_n[1,1,:].copy(), # norm. left-y
-                        _zhang_fc_phi[0,1,:].copy(), # left-x  
-                        _zhang_fc_phi[1,1,:].copy())) # left-y 
-        fcBounds_right.append((iteration,
-                        _zhang_fc_phi_n[0,Xn,:].copy(), # norm. right-x
-                        _zhang_fc_phi_n[1,Xn,:].copy(), # norm. right-y
-                        _zhang_fc_phi[0,Xn,:].copy(), # right-x  
-                        _zhang_fc_phi[1,Xn,:].copy())) # right-y   
-
-        iteration, norm_left_x, norm_left_y, left_x, left_y = fcBounds_left[-1]  # or .pop() if you want to remove
-        plotter.phi_boundary_forces_vertical(
-                    norm_left_x, norm_left_y, left_x, left_y,
-                    label_left_x="norm. Left wall Fx",
-                    label_left_y="norm. Left wall Fy",
-                    label_right_x="Left wall Fx",
-                    label_right_y="Left wall Fy",
-                    yc=yc,
-                    iteration=iteration,
-                    title="Capillary forces on vertical boundary left",
-                    figsize=(7, 9)
-                )
-
-        iteration, norm_right_x, norm_right_y, right_x, right_y = fcBounds_right[-1]  # or .pop() if you want to remove
-        plotter.phi_boundary_forces_vertical(
-                    norm_right_x, norm_right_y, right_x, right_y,
-                    label_left_x="norm. Right wall Fx",
-                    label_left_y="norm. Right wall Fy",
-                    label_right_x="Right wall Fx",
-                    label_right_y="Right wall Fy",
-                    yc=yc,
-                    iteration=iteration,
-                    title="Capillary forces on vertical boundary right",
-                    figsize=(7, 9)
-                )          
-
- 
-    # only the first x-component of surface tension force acc. Zhang is added to Inamuro eq(5) 
-    #Zahng modified force:
-    return _zhang_fc_phi_n
-
-
 def sufficient_stability_condition(u):
     _sufficient_stability_condition = np.abs(np.max(u)) < (np.sqrt(1/3)*n_dx/n_dt)
     return _sufficient_stability_condition
@@ -1995,31 +1353,6 @@ def apply_mass_conservation(phi_old_total, __phi):
         print(f"Iter {iteration:5d} | ϕ after sum fi = {phi_after_stream_collide:.4f}")
 
     return __phi
-
-
-def save_phi_results(_phi_n_ext, _phi_min_ext, _phi_max_ext, filename="phi_results.txt"):
-    """
-    Save normalized phi results to a text file.
-
-    Parameters
-    ----------
-    _phi_n_ext : 2D np.array
-        Array of size (Xn, Yn), x horizontal, y vertical.
-    _phi_min_ext : float
-        Minimum phi value (first value in file)
-    _phi_max_ext : float
-        Maximum phi value (second value in file)
-    filename : str
-        Name of the file to save, defaults to 'phi_results.txt' in script directory.
-    """
-    # File path in the same directory as the calling script
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    file_path = os.path.join(script_dir, filename)
-
-    # Write header and flipped 2D array
-    with open(file_path, "w") as f:
-        f.write(f"{_phi_min_ext} {_phi_max_ext}\n")
-        np.savetxt(f, _phi_n_ext[:, ::-1].T, fmt="%.6f")
 
 
 def compute_inamuro_sigma(_phi, _rho, Kg, dx, drho_dy=None, target=0.01):
@@ -2078,12 +1411,12 @@ _phi = (fc.phi_star_L + fc.phi_star_G) / 2 + (fc.phi_star_L - fc.phi_star_G) / 2
 # Example usage during initialization
 if PHI_DISTRIBUTION == "STEP":    
     # Replace the original _phi initialization with a call to the method
-    _phi = init_step_phi(Xn+2, Yn+2, fc.phi_star_G, fc.phi_star_L, xi=5.0) 
+    _phi = init_step_phi(Xn+2, Yn+2, fc.phi_star_G, fc.phi_star_L, xi=fc.xi) 
     density_profile_x_position = int(2/3*Xn)
     density_profile_y_position = int(2/3*Yn)   
 if PHI_DISTRIBUTION == "HORIZONTAL":
     # Replace the original _phi initialization with a call to the method
-    _phi = init_horizontal_phi(Xn+2, Yn+2, fc.phi_star_G, fc.phi_star_L, height=(Yn+1)/2, xi=5.0)
+    _phi = init_horizontal_phi(Xn+2, Yn+2, fc.phi_star_G, fc.phi_star_L, height=(Yn+1)/2, xi=fc.xi)
     density_profile_x_position = Xn//2
     density_profile_y_position = Yn//2
 
@@ -2138,7 +1471,6 @@ rho, mu = density_and_viscosity(fc, _phi)
 _fi_star = _fi
 _gi_star = _gi
 
-zhang_surface_tension_force = np.zeros((2, Xn+2, Yn+2))
 
 #Bootstrap h and _p0 to equilibrium (prevents ph divergence on iter 0)
 # FIXED: Bootstrap h and _p0 to equilibrium (prevents ph divergence on iter 0)
@@ -2298,79 +1630,23 @@ while iteration < fc.TOTAL_ITERATIONS:
     # ──────────────────────────────────────────────────────────────
     #Calculation of a predicted velocity of the 2 phase fluid without pressure gradient
     #Inamuro eq(5): Compute u(x,t+n_dt)
-    #Kürger et al, p. 241 eq. (6.29) & Table 6.1
+    #Krüger et al, p. 241 eq. (6.29) & Table 6.1
     #1. Shan-Chen - A=tau*n_dt
     A = n_dt * n_dt
 
     # 1. Body mass force
     body_force = A * bodyForce(fc.F_lattice, rho)*n_dt / (2.0 * rho) # * fc.CF)
 
-    # Bond Nummber
-    Bnon = rho_0 * fc.g * dx**2 / fc.vf_sigma
-    Blat = rho_0 * fc.g * n_dx**2 / fc.vf_sigma
-    #if iteration == 0 or iteration==(fc.TOTAL_ITERATIONS - 1) or iteration % 500 == 0:
-    if ADD_METRICS and iteration in iterationsOfInterest:
-        BondNumber.append((iteration, Bnon, Blat))
-        debug_log('ITER', 'iteration: %d; Bond no. (non-dimensional): %.1f %%; Bond no. (lattice) %.1f %%', 
-            iteration, Bnon, Blat)
-        
-
-    # 2. Surface tensions forces
-    phi_n_, phi_star_G_, phi_star_L_ = normalizePhiExt(fc, _phi)
-    save_phi_results(phi_n_, phi_star_G_, phi_star_L_)
-
-
-    if fc.ADD_SURFACE_TENSION_FORCE:
-        __phi, _phi_n = set_solid_nodes(iteration, fc, _phi)
-        if iteration in iterationsOfInterest and fc.vf_theta > 90:
-            print("phi at left wall (ghost + first fluid nodes):", _phi[0:3, yc])
-
-        #if fc.ADD_SURFACE_TENSION_FORCE == 1:
-        _phi = __phi        
-        zhang_surface_tension_force = calc_capillary_force(iteration, fc, __phi, _phi_n)
-        _capillary_force = fc.ADD_SURFACE_TENSION_FORCE * zhang_surface_tension_force * fc.vf_capillaryForceMultiplier
-
-        u_ckl_star = np.einsum('ia,ijk->ajk', c, _gi) \
-            + fc.ADD_BODY_FORCE * body_force \
-            + _capillary_force
-
-    else:
-
-        u_ckl_star = np.einsum('ia,ijk->ajk', c, _gi) \
-            + fc.ADD_BODY_FORCE * body_force
-        #    + fc.ADD_BODY_FORCE * body_force \
-        #    + fc.ADD_SURFACE_TENSION_FORCE * zhang_surface_tension_force * fc.vf_capillaryForceMultiplier
+    # u* - Inamuro: eq.(5)  & Krpger eq(6.29)
+    u_ckl_star = np.einsum('ia,ijk->ajk', c, _gi) \
+        + fc.ADD_BODY_FORCE * body_force
         
     if iteration in iterationsOfInterest:
         # Store 2D data (existing)
         list_BodyForce_0[iteration] = body_force[0][:,yc].copy()
         list_BodyForce_1[iteration] = body_force[1][:,yc].copy()
-        netForce = fc.ADD_BODY_FORCE * body_force + fc.ADD_SURFACE_TENSION_FORCE * zhang_surface_tension_force
+        netForce = fc.ADD_BODY_FORCE * body_force
         list_NetForce[iteration] = netForce[1][:,yc].copy()
-
-        if fc.ADD_SURFACE_TENSION_FORCE:
-            _chemical_potential_Zhang = chemical_potential_Zhang(fc, _phi_n)
-            _chemical_potential_Inamuro = chemical_potential_Inamuro(fc, _phi) / (2.0 * rho) #fc.CF        
-
-            #zhangChemicalPotential_center = _chemical_potential_Zhang[:,yc].copy()
-            #inamuroChemicalPotential_center = _chemical_potential_Inamuro[:,yc].copy()     
-
-            label=r'$\mu_\phi$'
-            label_Zhang=r'$Zhang  \mu_\phi$'
-            title_Zhang = "chem_pot_zhang"
-            label_Inamuro=r'$Inamuro  \mu_\phi$'
-            title_Inamuro = "chem_pot_inamuro"
-            #plotter.phi_x_axis_plot_2(None, zhangChemicalPotential_center, inamuroChemicalPotential_center, yc, iteration, f"ChemicalPotential distribution y={yc}", label1, label2)        
-            #chemical_potential_map(self, ax, mu_phi, iteration, title, label="Chemical Potential μϕ"):
-            plotter.chemical_potential_map(None, _chemical_potential_Zhang, iteration, title_Zhang, label_Zhang)
-            plotter.chemical_potential_map(None, _chemical_potential_Inamuro, iteration, title_Inamuro, label_Inamuro)
-
-            plotter.plot_capillary_forces(
-                zhang_surface_tension_force,   # shape (Ny, Nx, 2)
-                yc=None,
-                iteration=iteration,
-                title="zhang_surface_tension_force"
-            )
 
     #Step2a. calculate h, p
     epsilon0 = fc.epsilon_cutoff * 10.0
@@ -2515,35 +1791,6 @@ while iteration < fc.TOTAL_ITERATIONS:
                 title=f"_phi + _phid distribution y={yc}"
             )
 
-
-    if iteration in iterationsOfInterest:
-        # After you compute the derivatives
-        if False:
-            drho_dx, drho_dy = c_first_derivative0(rho)          
-            sigma, new_Kg = compute_inamuro_sigma(
-                phi=phi,
-                rho=rho,
-                Kg=CAPILLARY_PROOF.Kg,
-                dx=CAPILLARY_PROOF.dx,
-                drho_dy=drho_dy          # ← pass the full array
-            )
-            #CAPILLARY_PROOF.Kg = new_Kg      # update your config
-            print("W - Zhang (fc.vf_W): " + str(fc.vf_W))
-            print("xi - Inamuro: " + str(fc.xi))
-
-            print("sigma - Zhang (fc.vf_sigma): " + str(fc.vf_sigma))
-            print("sigma - Inamuro: " + str(sigma))
-
-            print("Kg - Inamuro (CAPILLARY_PROOF.Kg): " + str(CAPILLARY_PROOF.Kg))
-            print("Kg - Zhang: new_Kg: " + str(new_Kg))
-
-        print("Kappa - Zhang (fc.vf_kappa): " + str(fc.vf_kappa))
-        print("Kf - Inamuro (CAPILLARY_PROOF.Kf): " + str(CAPILLARY_PROOF.Kf))
-
-        CAPILLARY_PROOF.Kf = fc.vf_kappa
-        #CAPILLARY_PROOF.Kg = new_Kg
-
-
 end = time.perf_counter()
 #iterationsOfInterest = [0, 10, 50, 100, 200, 500, 1000, 5000, 10000, 12000]
 diff = end - start
@@ -2637,17 +1884,6 @@ plotter.phi_x_axis_plot_3(
     title=f"_phi + _phid distribution y={yc}"
 )
 
-#chemical potential: Zhang & Inamuro
-if False:
-    if fc.ADD_SURFACE_TENSION_FORCE:
-        zhangChemicalPotential_center = _chemical_potential_Zhang[:,yc].copy()
-        inamuroChemicalPotential_center = _chemical_potential_Inamuro[:,yc].copy()   
-
-        label=r'$\mu_\phi$'
-        label1=r'$Zhang  \mu_\phi$'
-        label2=r'$Inamuro  \mu_\phi$'
-        plotter.phi_x_axis_plot_2(ax1[3, 1], zhangChemicalPotential_center, inamuroChemicalPotential_center, yc, iteration, f"ChemicalPotential distribution y={yc}", label1, label2)
-
 text = f"Run-time: {diff:.1f} s"
 fig1.text(0.5, 0.98, text, ha='center', va='top', fontsize=12)
 fig1.subplots_adjust(left=0.15, right=0.85, top=0.9, bottom=0.1, wspace=0.3, hspace=0.4)
@@ -2677,29 +1913,11 @@ if ADD_METRICS:
     plotter.plot_bounds_ext(GrowthMetric_uckl_y, "GrowthMetric_uckl_y", ax2[0, 1])
     plotter.plot_bounds_ext(GrowthMetric_uckl_star_y, "GrowthMetric_uckl_star_y", ax2[0, 2])
     
-    series_labels = ["Body Force", "Zhang Surface-Tension Force"]
-    #plotter.plot_bounds_ext(SurfaceTensionForceCollector, "Body and Surface Tension Forces", ax2[0, 3], series_labels)
-    label1 = r'$F_g[x]$'
-    label2 = r'$F_g[y]$'
-    label3 = r'$F_s[x]$'    
-    label4 = r'$F_s[y]$'    
-    label5 = r'$F_{net}[y]$'
-    #plotter.phi_x_axis_plot_5(ax2[0, 3], 
-    #    BodyForce_center_0, BodyForce_center_1, 
-    #    SurfaceTensionForce_center_0, SurfaceTensionForce_center_1, 
-    #    NetForce_center, yc, iteration, 
-    #    f"Body, Surface Tension and Net Forces y={yc}", 
-    #    label1, label2, label3, label4, label5)
-
     plotter.plot_bounds_ext(epsilon_u_ckl_list, "epsilon_u_ckl growth", ax2[1, 0])
     plotter.plot_bounds_ext(Invariants, "Invariants", ax2[1, 1])
     series_labels = ["-F[i]*Kf*phi*d²phi/dx_a²", "-F[i]*Kf/6*(dphi/dx_a)²", "3*E[i]*phi*c_a[i]*u_a[i]", "E[i]*Kf*Gab(phi)*c_a[i]*c_b[i]"]
-    #plotter.plot_momentum_bounds(PhiTerms, "PhiTerms", ax2[1, 2], series_labels)
     plotter.plot_bounds_ext(PhiTerms, "PhiTerms", ax2[1, 2], series_labels)
     plotter.plot_bounds_ext(PhIters, "PhIters", ax2[1, 3])    
-
-    #series_labels = ["du_dx","du_dy","dv_dx","dv_dy","div_u"]
-    #plotter.plot_bounds_ext(GrowthMetric_div_u_raw, "GrowthMetric_div_u_raw", ax2[2, 0], series_labels)
 
     series_labels = ["sufﬁcient stability condition","optimal stability condition"]
     plotter.plot_bounds_ext(StabilityConditions, "stability conditions", ax2[2, 0], series_labels)
@@ -2707,46 +1925,6 @@ if ADD_METRICS:
     series_labels = ["c_first_derivative0(p)","laplacian_phi"]
     plotter.plot_bounds_ext(SpuriousFields, "SpuriousFields", ax2[2, 1], series_labels)
 
-
-    if fc.ADD_SURFACE_TENSION_FORCE == 1:
-        #series_labels = ["_bottom_wall_diff_min","_bottom_wall_diff_max","_top_wall_diff_min","_top_wall_diff_max"]
-        label1 = 'norm.-left-x'
-        label2 = 'norm.-left-y'
-        label3 = 'left-x'
-        label4 = 'left-y'
-
-        iteration, norm_left_x, norm_left_y, left_x, left_y = fcBounds_left[-1]  # or .pop() if you want to remove
-        plotter.phi_boundary_forces_vertical(
-                    norm_left_x, norm_left_y, left_x, left_y,
-                    label_left_x="norm. Left wall Fx",
-                    label_left_y="norm. Left wall Fy",
-                    label_right_x="Left wall Fx",
-                    label_right_y="Left wall Fy",
-                    yc=yc,
-                    iteration=iteration,
-                    title="Capillary forces on vertical boundary left",
-                    figsize=(7, 9)
-                )
-
-        label1 = 'norm.-right-x'
-        label2 = 'norm.-right-y'
-        label3 = 'right-x'
-        label4 = 'right-y'
-
-        iteration, norm_right_x, norm_right_y, right_x, right_y = fcBounds_right[-1]  # or .pop() if you want to remove
-        plotter.phi_boundary_forces_vertical(
-                    norm_right_x, norm_right_y, right_x, right_y,
-                    label_left_x="norm. Right wall Fx",
-                    label_left_y="norm. Right wall Fy",
-                    label_right_x="Right wall Fx",
-                    label_right_y="Right wall Fy",
-                    yc=yc,
-                    iteration=iteration,
-                    title="Capillary forces on vertical boundary right",
-                    figsize=(7, 9)
-                )     
-
-    #plotter.plot_bounds_ext(PhEps_max, "PhEps_max", ax2[2, 3])
     plotter.plot_bounds_ext(PhiCollector, "Mass Conservation (Intg. _phi)", ax2[2, 3])
 
 fig2.subplots_adjust(left=0.05, right=0.95, top=0.9, bottom=0.1, wspace=0.3, hspace=0.4)

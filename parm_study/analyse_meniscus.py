@@ -51,7 +51,7 @@ PARAMS = [
     ("s7", "Wall contact angle (°)", "θ", 60.0),
     ("s8", "Surface tension (lattice units)", "σ", 0.1),
 ]
-COLORS = ["purple", "red", "orange", "lime", "aqua"]
+COLORS = ["purple", "red", "orange", "lime", "aqua", "blue", "magenta", "brown"]
 DEFAULT_TEXT ="τ_f = 1.0,  τ_g = 0.65,  W = 4,  θ = 60°,  σ = 0.1"
 
 
@@ -64,6 +64,7 @@ def main():
     out = sys.argv[2] if len(sys.argv) > 2 else runs
     os.makedirs(out, exist_ok=True)
     curves = {}
+    broke = {}
     rows = []
     for f in sorted(glob.glob(os.path.join(runs, "*", "*", "surface_height.npz"))):
         tag = os.path.basename(os.path.dirname(os.path.dirname(f)))
@@ -73,6 +74,13 @@ def main():
         sh = np.load(f)["SurfaceHeight"]
         n = sh[:, 0]
         r = rise(sh[:, 1:])
+        # a run that broke down: NaN, or a jump of more than 5 cells between two dumps (normal step is ~0.1);
+        # the curve ends at the last dump before that, marked with an X
+        bad = np.isnan(r) | (np.abs(np.diff(r, prepend=r[0])) > 5)
+        if bad.any():
+            b = int(np.argmax(bad))
+            n, r = n[:b], r[:b]
+            broke[tag] = (n[-1] * dt * 1e3, r[-1])
         curves[tag] = (n * dt * 1e3, r)
         rows.append((tag, int(n[-1]), n[-1] * dt * 1e3, r[-1]))
 
@@ -87,7 +95,7 @@ def main():
     present = [p for p in PARAMS if any(t.startswith(p[0] + "_") for t in curves)]
     ymax = 1.05 * max(r.max() for _, r in curves.values())
     tmax = max(t.max() for t, _ in curves.values())
-    ncol = 2
+    ncol = 3
     nrow = int(np.ceil((len(present) + 1) / ncol))
     fig, axs = plt.subplots(nrow, ncol, figsize=(5.2 * ncol, 5.4 * nrow), sharey=True)
     axs = axs.ravel()
@@ -98,6 +106,9 @@ def main():
         for i, t in enumerate(tags):
             v = tag_value(t)
             ax.plot(*curves[t], color=COLORS[i % len(COLORS)], lw=2, label="%s = %g" % (sym, v))
+            if t in broke:
+                ax.plot(*broke[t], marker="x", ms=12, color=COLORS[i % len(COLORS)], mew=1.5,
+                        ls="none", label="X = run broke down")
         ax.plot(*curves["s0_base"], color="black", lw=2.8, label="%s = %g  (default)" % (sym, default))
         ax.set_title(name + "  " + sym, fontsize=11)
         ax.set_xlim(0, tmax * 1.02)

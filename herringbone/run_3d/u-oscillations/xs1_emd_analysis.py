@@ -2,7 +2,7 @@
 Signal after the ignored start-up (iteration >= 40000), one sample every 10 iterations.  Sifting splits the signal into intrinsic mode functions (IMFs), fastest first, plus a residual
 (the slowest part).  For every IMF the instantaneous amplitude (Hilbert transform) and frequency are computed.
 Comparison per batch of 20000 iterations: amplitude of the monitor (Hilbert envelope of the whole detrended batch) against the amplitude of the IMF that carries the 341.5-iteration oscillation.
-Run on the PC in herringbone\\run_3d\\u-oscillations (needs  pip install emd pyyaml):  python xs1_emd_analysis.py [amplitude_history.npz]    ->  xs1_emd_analysis.png
+Run on the PC in herringbone\\run_3d\\u-oscillations (needs  pip install emd pyyaml):  python xs1_emd_analysis.py [amplitude_history.npz]    ->  xs1_emd_analysis_high.png, _med.png, _low.png
 """
 import os
 import sys
@@ -52,21 +52,28 @@ for name, col in (("monitor", 1), ("IMF max", 2), ("IMF mean", 3)):
     last = rows[-4:, col]
     print(f"spread of the last 4 batches, {name}: {(last.max() - last.min()) / last.mean() * 100:.1f} %")
 
-fig, axs = plt.subplots(n_imf + 1, 1, figsize=(13, 2.0 * (n_imf + 1)), sharex=True, layout="constrained")
-axs[0].plot(it, x, color="#2171b5", lw=0.4)
-axs[0].set_ylabel("signal")
-axs[0].set_title("Empirical mode decomposition of max|u| (W=14, iterations 40000-180000): IMFs from fast to slow, the last panel is the residual")
-for k in range(n_imf - 1):
-    ax = axs[k + 1]
-    ax.plot(it, imf[:, k], color="#2171b5" if k != kmain else "#d62728", lw=0.5)
-    ax.plot(it, IA[:, k], color="k", lw=1.0)
-    ax.set_ylabel(f"IMF {k + 1}\n{pers[k]:.0f} it")
-axs[-1].plot(it, imf[:, -1], color="#2ca02c", lw=1.5)
-axs[-1].set_ylabel("residual")
-axs[-1].set_xlabel("iteration")
-for ax in axs:
-    ax.grid(alpha=0.3)
-fig.savefig(os.path.join(HERE, "xs1_emd_analysis.png"), dpi=90)
+# panels: 0 = signal, 1..8 = IMFs, 9 = residual.  Saved as three plots by frequency of the IMFs (mean periods: high 170-752, medium 2414-9522, low 30181-70548 iterations)
+GROUPS = (("high", range(0, 4), "high-frequency IMFs (signal, IMF 1-3)"),
+          ("med", range(4, 7), "medium-frequency IMFs (IMF 4-6)"),
+          ("low", range(7, n_imf + 1), "low-frequency IMFs (IMF 7-8, residual)"))
+for tag, panels, content in GROUPS:
+    fig, axs = plt.subplots(len(panels), 1, figsize=(13, 2.0 * len(panels)), sharex=True, layout="constrained")
+    for ax, p in zip(axs, panels):
+        if p == 0:
+            ax.plot(it, x, color="#2171b5", lw=0.4)
+            ax.set_ylabel("signal")
+        elif p == n_imf:
+            ax.plot(it, imf[:, -1], color="#2ca02c", lw=1.5)
+            ax.set_ylabel("residual")
+        else:
+            k = p - 1
+            ax.plot(it, imf[:, k], color="#2171b5" if k != kmain else "#d62728", lw=0.5)
+            ax.plot(it, IA[:, k], color="k", lw=1.0)
+            ax.set_ylabel(f"IMF {k + 1}\n{pers[k]:.0f} it")
+        ax.grid(alpha=0.3)
+    axs[0].set_title(f"Empirical mode decomposition of max|u| (W=14, iterations 40000-180000): {content}")
+    axs[-1].set_xlabel("iteration")
+    fig.savefig(os.path.join(HERE, f"xs1_emd_analysis_{tag}.png"), dpi=90)
 
 fig2, (a1, a2) = plt.subplots(2, 1, figsize=(13, 8.5), layout="constrained")
 a1.plot(it, imf[:, kmain], color="#2171b5", lw=0.5, label=f"IMF {kmain + 1} (period {pers[kmain]:.0f} iterations)")
@@ -88,4 +95,4 @@ a2.set_xticks(xb)
 a2.legend(loc="upper right")
 a2.grid(alpha=0.3, axis="y")
 fig2.savefig(os.path.join(HERE, "xs1_emd_amplitude.png"), dpi=100)
-print("wrote xs1_emd_analysis.png, xs1_emd_amplitude.png")
+print("wrote xs1_emd_analysis_high.png, xs1_emd_analysis_med.png, xs1_emd_analysis_low.png, xs1_emd_amplitude.png")

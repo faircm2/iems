@@ -1,9 +1,9 @@
-"""Cross-section streamlines of the xs1.0 runs (offset, train 1, 1.0 mm gap, train 2, smooth run-out).
+"""Cross-section streamlines of the xs1.0 runs (offset, groove sequence 1, 1.0 mm gap, groove sequence 2, smooth run-out).
 
 One panel per fill (rows) and section (columns):
   lines  = streamlines of the secondary flow (u_y, u_z), coloured by |u_yz| on one scale for all panels
   blue   = liquid fraction phi (colorbar RdBu, as in xs1_phi.py), black = free surface (phi = 0.5), grey = solid
-Data: fields3d/fields3d_iter_XXXXXX.npz (W=4 run, job 8815366).
+Data: fields3d/fields3d_iter_XXXXXX.npz (W=4, run 8815366).
 Usage: python xs1_sections.py [iteration]    ->  xs1_sections_iterXXXXXX.png
 """
 import os, sys
@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
 
-os.environ["TP"] = "4.9"                      # train period 4.9 mm = 1.0 mm gap; must be set before the import
+os.environ["TP"] = "4.9"                      # groove sequence period 4.9 mm = 1.0 mm gap; must be set before the import
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from herringbone_idealised import Herringbone, herringbone_mask
@@ -21,12 +21,12 @@ from herringbone_idealised import Herringbone, herringbone_mask
 ITER = int(sys.argv[1]) if len(sys.argv) > 1 else 10200
 XN, YN, ZN = 736, 64, 64
 DX = 1.2 / YN                                                   # cell size (mm)
-TAU_F, NU = 0.6, 1.0e-6                                         # job 8815366: --tau_f 0.6 --nu 1e-6 (water)
+TAU_F, NU = 0.6, 1.0e-6                                         # run 8815366: --tau_f 0.6 --nu 1e-6 (water)
 TO_MM_S = (DX * 1e-3) / ((1 / 3) * (TAU_F - 0.5) * (DX * 1e-3) ** 2 / NU) * 1000   # lattice velocity -> mm/s (dx/dt, eq 25)
 Z_FLOOR = 15                                                    # smooth floor height (cells)
 
-FILLS = {"W4": "W=4, sigma 0.1 (job 8815366)"}
-SECTIONS = {150: "middle of train 1", 420: "middle of train 2", 700: "smooth run-out"}    # cell number x
+FILLS = {"W4": "W=4, sigma 0.1 (run 8815366)"}
+SECTIONS = {150: "middle of groove sequence 1", 420: "middle of groove sequence 2", 700: "smooth run-out"}    # cell number x
 
 y = (np.arange(1, YN + 1) - 0.5) * DX                           # mm from the wall
 z = (np.arange(1, ZN + 1) - 0.5 - Z_FLOOR) * DX                 # mm above the floor

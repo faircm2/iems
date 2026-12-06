@@ -1,5 +1,5 @@
 """Liquid fraction phi of the xs1.0 runs: y-z cuts at x = 150 and 420 and the x-z side view through the channel centre (y = 32).
-Colorbar RdBu over the data range (standard phi plot: red = low phi = gas, blue = high = liquid), grey = solid. Data: fields3d/fields3d_iter_XXXXXX.npz (W=4 run, job 8815366).
+Colorbar RdBu over the data range (standard phi plot: red = low phi = gas, blue = high = liquid), grey = solid. Data: fields3d/fields3d_iter_XXXXXX.npz (W=4 run, run 8815366).
 Usage: python xs1_phi.py [iteration]    ->  xs1_phi_iterXXXXXX.png"""
 import os, sys
 import numpy as np
@@ -16,7 +16,7 @@ ITER = int(sys.argv[1]) if len(sys.argv) > 1 else 10200
 XN, YN, ZN = 736, 64, 64
 DX = 1.2 / YN                                                   # cell size (mm)
 Z_FLOOR = 15
-FILLS = {"W4": "W=4, sigma 0.1 (job 8815366)"}
+FILLS = {"W4": "W=4, sigma 0.1 (run 8815366)"}
 X_CUTS = (150, 420)                                             # cell number x of the y-z cuts
 Y_CENTRE = 32                                                   # cell number y of the side view
 

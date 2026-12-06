@@ -55,20 +55,22 @@ def spectrum(xx):
 
 mb = (it >= 100000) & (it < 120000)
 ml = it >= START
-fig, a2 = plt.subplots(figsize=(10, 5.8), layout="constrained")
 f2, F2 = spectrum(v[ml])
 ok = f2 > 1 / 700
-a2.plot(1 / f2[ok], F2[ok], color=BLUE, lw=1.2)
-for k, name in ((341.5, "fundamental"), (170.75, "second harmonic")):
-    i = np.argmin(np.abs(1 / f2[ok] - k))
-    j = i - 3 + np.argmax(F2[ok][i - 3:i + 4])
-    per = 1 / f2[ok][j]
-    a2.annotate(f"{per:.1f} iterations = {per * MS:.2f} ms ({name})\namplitude {F2[ok][j]:.5f}", (per, F2[ok][j]), textcoords="offset points", xytext=(10, -6), fontsize=10)
-a2.set(xlim=(150, 700), xlabel="period (iterations)", ylabel="amplitude (lattice units)",
-       title=f"Fourier transform of all {ml.sum()} samples after iteration {START}\none peak at 341.5 and its second harmonic at 170.7")
-a2.grid(alpha=0.3)
-fig.savefig(os.path.join(HERE, "xs1_osc_2_frequency_analysis.png"), dpi=100)
-plt.close(fig)
+# size for pasting into Word: a copy from VS Code carries no resolution, Word then takes 96 dpi, so 13.79 cm x 8 cm = 521 x 302 pixels
+with plt.rc_context({"font.size": 8, "axes.titlesize": 9, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7}):
+    fig, a2 = plt.subplots(figsize=(13.79 / 2.54, 8 / 2.54), dpi=96, layout="constrained")
+    a2.plot(1 / f2[ok], F2[ok], color=BLUE, lw=1.0)
+    for k, name in ((341.5, "fundamental"), (170.75, "second harmonic")):
+        i = np.argmin(np.abs(1 / f2[ok] - k))
+        j = i - 3 + np.argmax(F2[ok][i - 3:i + 4])
+        per = 1 / f2[ok][j]
+        a2.annotate(f"{per:.1f} iterations = {per * MS:.2f} ms\n({name})\namplitude {F2[ok][j]:.5f}", (per, F2[ok][j]), textcoords="offset points", xytext=(5, 3), va="top", fontsize=8)
+    a2.set(xlim=(150, 700), xlabel="period (iterations)", ylabel="amplitude (lattice units)",
+           title=f"Fourier transform of all {ml.sum()} samples after iteration {START}\none peak at 341.5 and its second harmonic at 170.7")
+    a2.grid(alpha=0.3)
+    fig.savefig(os.path.join(HERE, "xs1_osc_2_frequency_analysis.png"), dpi=96)
+    plt.close(fig)
 
 # ---- 3: amplitude analysis ---------------------------------------------------------------------------------------------------------------------------------
 tb, xb = it[mb], v[mb]

@@ -28,7 +28,7 @@ from scipy import ndimage as ndi
 RUNS = {4: "*Cap06*sigma0.5_periodicx"}
 RUNS.update({W: "*Cap06*sigma0.5_W%d_periodicx" % W for W in range(5, 14)})
 RUNS.update({W: "*Cap07*sigma0.5_W%d_periodicx" % W for W in range(14, 18)})
-RERUNS = {W: "*Cap07*sigma0.5_W%d_periodicx" % W for W in (7, 8)}      # Cap07 reruns of the two scattered points
+RERUNS = {}      # Cap07 reruns of W = 7 and W = 8 (pattern "*Cap07*sigma0.5_W%d_periodicx") left out of the plot
 FIT_FROM = 6000
 
 

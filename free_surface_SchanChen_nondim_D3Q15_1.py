@@ -27,10 +27,8 @@ from typing import Any, Optional, Tuple  # Import these for proper type hints
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from scipy.special import erf
-
 from lbm_plotter import LBMPlotter
 from profiler_class import Profiler
-from vtk_data_dump import VTKDataDumper
 
 profiler = Profiler()
 # Force stdout and stderr to use UTF-8, avoiding cp1252 encoding errors
@@ -47,7 +45,6 @@ PLOTREALTIME = False
 ADD_METRICS = False 
 ADD_METRICS_PRINT = False
 UPLOAD_TO_GITHUB = False
-DUMP_TO_VTK = False
 MOTION_TERM = False
 
 # --- Simulation use-cases ---
@@ -302,7 +299,7 @@ H = np.array([
 
 # F: force weights, F0 = -5/3, others = 3*E_i
 F = 3*E
-F[0] = -5/3
+F[0] = -7/3
 
 # Precompute constants (in global scope, near c definition, line ~290)
 H_exp = H[:, np.newaxis, np.newaxis, np.newaxis]  # (channel_range_15,1,1,1)
@@ -408,14 +405,14 @@ def c_first_derivative(lamda, n_dx=1.0, n_dy=1.0, n_dz=1.0):
 
     # Shifted neighbors
     shifted = np.stack([
-        np.roll(lamda, shift=(c[i+1,0], c[i+1,1], c[i+1,2]), axis=(0,1,2))
+        np.roll(lamda, shift=(-c[i+1,0], -c[i+1,1], -c[i+1,2]), axis=(0,1,2))
         for i in range(channel_range_14)
     ], axis=0)  # (channel_range_15, nx, ny, nz)
 
     # Weighted sum
-    dlamda_dx = scale_x * np.einsum('i,ijkl->jkl', E[1:channel_range_15] * cx, shifted)
-    dlamda_dy = scale_y * np.einsum('i,ijkl->jkl', E[1:channel_range_15] * cy, shifted)
-    dlamda_dz = scale_z * np.einsum('i,ijkl->jkl', E[1:channel_range_15] * cz, shifted)
+    dlamda_dx = scale_x * np.einsum('i,ijkl->jkl', cx, shifted)
+    dlamda_dy = scale_y * np.einsum('i,ijkl->jkl', cy, shifted)
+    dlamda_dz = scale_z * np.einsum('i,ijkl->jkl', cz, shifted)
 
     profiler.stop("c_first_derivative")
     return dlamda_dx, dlamda_dy, dlamda_dz
@@ -434,9 +431,9 @@ def c_second_derivative(lamda, n_dx=1.0, n_dy=1.0, n_dz=1.0):
     profiler.start("c_second_derivative")    
 
     # Lattice speed of sound squared for D3Q15
-    scale_x = 1. / (5.* n_dx)
-    scale_y = 1. / (5.* n_dy)
-    scale_z = 1. / (5.* n_dz)
+    scale_x = 1. / (5.* n_dx**2)
+    scale_y = 1. / (5.* n_dy**2)
+    scale_z = 1. / (5.* n_dz**2)
 
     # Non-zero velocities (i=1 to channel_range_15) and weights
     neigh_E = E[1:channel_range_15]  # Weights for i=1 to channel_range_15
@@ -450,7 +447,7 @@ def c_second_derivative(lamda, n_dx=1.0, n_dy=1.0, n_dz=1.0):
     neighbors_stack = np.stack(shifted_neighbors, axis=0)  # Shape (channel_range_15, nx, ny, nz)
 
     # Weighted sum over neighbors
-    sum_neighbors = np.einsum('h,hijk->ijk', neigh_E, neighbors_stack)
+    sum_neighbors = np.sum(neighbors_stack, axis=0)
 
     # Apply formula: scale * (sum - sum_w * lamda)
     d2lamda_dx2 = scale_x * (sum_neighbors - channel_range_14 * lamda)
@@ -748,7 +745,7 @@ def gi_c(u, rho, tau_g, Kg, iteration):
     du_g_dx, du_g_dy, du_g_dz = c_first_derivative(u[2], n_dx, n_dy, n_dz)
     
     # Gab on full
-    Gab_phi = Gab(_phi)  # (nx_pad, ny_pad, nz_pad, 3, 3)
+    Gab_rho = Gab(rho)  # (nx_pad, ny_pad, nz_pad, 3, 3)
     
     # Expansions for i-broadcast
     ones = np.ones((nx_pad, ny_pad, nz_pad))
@@ -779,12 +776,12 @@ def gi_c(u, rho, tau_g, Kg, iteration):
     term_yyy = 2.0 * du_b_dy * cy**2
     term_zzz = 2.0 * du_g_dz * cz**2
 
-    velocity_gradient_term = term_xxx + term_xy + term_xz + term_yyy + term_yz + term_zzz 
+    velocity_gradient_term = term_xxx + 2.0 * (term_xy + term_xz + term_yz) + term_yyy + term_zzz
     
     term5 = E_exp * (3.0 / 2.0) * (tau_g - 0.5) * n_dx * velocity_gradient_term
     
     # term6: E[i] * (Kg/rho) * (c_i . Gab . c_i)
-    _Gab = np.einsum('ia,ib,xyzab->ixyz', c, c, Gab_phi)  # (channel_range_15,nx,ny,nz)
+    _Gab = np.einsum('ia,ib,xyzab->ixyz', c, c, Gab_rho)  # (channel_range_15,nx,ny,nz)
     term6 = E_exp * (Kg / rho) * _Gab
     #abs_term6 = np.max(np.abs(term6))
     #GrowthMetric_gi_c_term6_Gab.append((iteration, abs_term6))
@@ -836,7 +833,7 @@ def c_laplacian(lamda, n_dx=1.0, n_dy=1.0, n_dz=1.0):
     profiler.start("c_laplacian")  
 
     d2lamda_dx2, d2lamda_dy2, d2lamda_dz2 = c_second_derivative(lamda, n_dx, n_dy, n_dz)
-    laplacian = d2lamda_dx2 + d2lamda_dy2 + d2lamda_dz2
+    laplacian = d2lamda_dx2 #d2lamda_dx2 + d2lamda_dy2 + d2lamda_dz2
 
     profiler.stop("c_laplacian")  
 
@@ -965,28 +962,25 @@ def mobility_term(phi, Kf, p0_val, C):
     return term
 
 
+opp = [int(np.where((c == -c[i]).all(axis=1))[0][0]) for i in range(channel_range_15)]  # opposite channel of every channel
+
+
 def bounceBackTopBottom3(lamda, nx, ny, nz):
-    # === Y-WALLS (Top/Bottom) ===
-    # Bottom: y=1 ← y=0
-    lamda[3, 1:nx+1, 1, 1:nz+1] = lamda[4, 1:nx+1, 0, 1:nz+1]
-    lamda[7, 1:nx+1, 1, 1:nz+1] = np.roll(lamda[10, 1:nx+1, 0, 1:nz+1], shift=1, axis=0)
-    lamda[8, 1:nx+1, 1, 1:nz+1] = np.roll(lamda[9, 1:nx+1, 0, 1:nz+1], shift=-1, axis=0)
-
-    # Top: y=ny ← y=ny+1
-    lamda[4, 1:nx+1, ny, 1:nz+1] = lamda[3, 1:nx+1, ny+1, 1:nz+1]
-    lamda[10, 1:nx+1, ny, 1:nz+1] = np.roll(lamda[7, 1:nx+1, ny+1, 1:nz+1], shift=-1, axis=0)
-    lamda[9, 1:nx+1, ny, 1:nz+1] = np.roll(lamda[8, 1:nx+1, ny+1, 1:nz+1], shift=1, axis=0)
-
-    # === Z-WALLS (Left/Right) ===
-    # Left: z=1 ← z=0
-    lamda[5, 1:nx+1, 1:ny+1, 1] = lamda[6, 1:nx+1, 1:ny+1, 0]
-    lamda[11, 1:nx+1, 1:ny+1, 1] = np.roll(lamda[14, 1:nx+1, 1:ny+1, 0], shift=1, axis=0)
-    lamda[12, 1:nx+1, 1:ny+1, 1] = np.roll(lamda[13, 1:nx+1, 1:ny+1, 0], shift=-1, axis=0)
-
-    # Right: z=nz ← z=nz+1
-    lamda[6, 1:nx+1, 1:ny+1, nz] = lamda[5, 1:nx+1, 1:ny+1, nz+1]
-    lamda[14, 1:nx+1, 1:ny+1, nz] = np.roll(lamda[11, 1:nx+1, 1:ny+1, nz+1], shift=-1, axis=0)
-    lamda[13, 1:nx+1, 1:ny+1, nz] = np.roll(lamda[12, 1:nx+1, 1:ny+1, nz+1], shift=1, axis=0)
+    # halfway bounce-back at the y walls (y=1 / y=ny) and the z walls (z=1 / z=nz): channel i at the first fluid node
+    # takes the opposite channel opp[i] from the ghost node at (x - c_ix, wall, z - c_iz)
+    for i in range(1, channel_range_15):
+        j = opp[i]
+        sx = slice(1 - c[i, 0], nx + 1 - c[i, 0])
+        sz = slice(1 - c[i, 2], nz + 1 - c[i, 2])
+        sy = slice(1 - c[i, 1], ny + 1 - c[i, 1])
+        if c[i, 1] == 1:    # y = 1 <- ghost y = 0
+            lamda[i, 1:nx+1, 1, 1:nz+1] = lamda[j, sx, 0, sz]
+        if c[i, 1] == -1:   # y = ny <- ghost y = ny+1
+            lamda[i, 1:nx+1, ny, 1:nz+1] = lamda[j, sx, ny+1, sz]
+        if c[i, 2] == 1:    # z = 1 <- ghost z = 0
+            lamda[i, 1:nx+1, 1:ny+1, 1] = lamda[j, sx, sy, 0]
+        if c[i, 2] == -1:   # z = nz <- ghost z = nz+1
+            lamda[i, 1:nx+1, 1:ny+1, nz] = lamda[j, sx, sy, nz+1]
 
 
 def periodic_boundary_conditions(_fi, _gi, Xn, Yn, Zn):
@@ -1118,9 +1112,9 @@ a=1
 b=6.7
 T=3.5e-2
 
-tau_f = 2.5 #1.5
+tau_f = 1.0
 tau_g = 1.
-Kf = 0.05
+Kf = 0.5
 Kg = 1e-6 * n_dx**2
 
 Sh = U_nd/Cs
@@ -1225,9 +1219,6 @@ if ADD_METRICS:
     title = "Density map"
     plotter.density_map_standalone(rho, rho_min, rho_max, title, iteration)
     plotter.save_phi_snapshot(_phi, iteration, phi_star_G, phi_star_L)
-
-if DUMP_TO_VTK:
-    vtkdumper = VTKDataDumper(Xn+2, Yn+2, Zn+2, output_dir="paraview", spacing=(1.0, 1.0, 1.0))
 
 inner_loop_log_file = 'ph_sor_log.txt'   
 with open(inner_loop_log_file, 'w') as f_log:
@@ -1434,10 +1425,6 @@ while iteration < TOTAL_ITERATIONS:
     # In main loop, after u_ckl update:total_mom_x = np.sum(rho * u_ckl[0])  # Add this
     if ADD_METRICS:
         if iteration == 0 or iteration==(TOTAL_ITERATIONS - 1) or iteration % 100 == 0:
-
-            vtkdumper.dump_to_vti(_phi, iteration, field_name="_phi")
-            vtkdumper.dump_to_vti(rho, iteration, field_name="rho")
-            vtkdumper.dump_to_vti(u_ckl, iteration, field_name="u_ckl")
 
             u_ckl_x_min = np.min(u_ckl[0])
             u_ckl_x_max = np.max(np.abs(u_ckl[0]))

@@ -3,7 +3,7 @@ A streamwise projection of these streamlines is shown in Fig. 4"; caption: the c
   seeds on the inlet plane x = 1 (every SEED cells in the liquid of that plane), full 3-D streamlines (all three velocity components, RK2, 0.4 cell steps, trilinear u)
   followed downstream until they leave the liquid or reach the outlet x = XN, drawn projected on the y-z plane, coloured by the integration time.
 Both panels have the same scale (pixels per mm), the same channel outline and dimension arrows (white), and the same colour map (turbo, as in his image; his image has no colour bar).
-Usage (PC, herringbone\\run_3d):  python xs1_fig4_inlet_compare.py fields3d_W14long/fields3d_iter_520000.npz "W=14, job 8888085_1" [SEED]
+Usage (PC, herringbone\\run_3d):  python xs1_fig4_inlet_compare.py fields3d_W14long/fields3d_iter_520000.npz "W=14, run 8888085_1" [SEED]
 Writes xs1_fig4_inlet_compare_iterNNNNNN.png
 """
 import os
@@ -15,7 +15,7 @@ import matplotlib.image as mi
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import LineCollection
-from matplotlib.colors import ListedColormap
+from matplotlib.colors import LinearSegmentedColormap, ListedColormap
 from scipy import ndimage
 from scipy.ndimage import map_coordinates
 
@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from herringbone_idealised import Herringbone, herringbone_mask
 
 path = sys.argv[1]
-label = sys.argv[2] if len(sys.argv) > 2 else "W=14, job 8888085_1"
+label = sys.argv[2] if len(sys.argv) > 2 else "W=14, run 8888085_1"
 SEED = float(sys.argv[3]) if len(sys.argv) > 3 else 3.5                    # seed spacing in cells; 3.5 (49 seeds) has the smallest summed difference to his ink coverage per height band (xs1_fig4_seedsweep2.py) and was picked by the user
 ITER = int(path[-10:-4])
 d = np.load(path)
@@ -37,16 +37,29 @@ TAU_F, NU = 0.6, 1.0e-6
 DT_MS = (1 / 3) * (TAU_F - 0.5) * (DX * 1e-3) ** 2 / NU * 1e3
 solid = herringbone_mask(XN, YN, ZN, Herringbone())[1:XN + 1, 1:YN + 1, 1:ZN + 1]
 liq = (phi >= 0.5) & ~solid
-CMAP_PLOT = ListedColormap(plt.get_cmap("turbo")(np.linspace(0.16, 0.90, 256)))
+CMAP_TURBO = ListedColormap(plt.get_cmap("turbo")(np.linspace(0.16, 0.90, 256)))
+# colour stops of the streamline colours of his Fig. 4 (position along the colour scale, colour), supplied by the user (read off his image); normalised 0 = shortest, 1 = longest integration time
+SALIBA_STOPS = [(0.0, "#25306F"), (0.16, "#245D9A"), (0.32, "#159CA8"), (0.48, "#28B96B"), (0.64, "#B6D52D"), (0.78, "#F0D52B"), (0.9, "#F28B24"), (1.0, "#C83B28")]
+CMAP_PLOT = LinearSegmentedColormap.from_list("saliba_fig4", SALIBA_STOPS, N=256)
 BG = "#10163a"
 PX_MM = (450.1 - 34.7) / 1.2                                               # pixels per mm of his image (centres of his white side-wall lines)
 ROW_FLOOR = 193                                                            # row of his floor line
 H_WALL, Z_ARROW, Z_TEXT_TOP, V_ARROW, Z_TEXT_SIDE = 0.382, 0.429, 0.473, (-0.075, 0.424), -0.078   # elevations (mm above the floor) of his wall tops, arrow, lettering
 
 # ---- streamlines from the inlet plane -----------------------------------------------------------------------------------------------------------------------
-sy, sz = np.meshgrid(np.arange(0, YN, SEED), np.arange(0, ZN, SEED), indexing="ij")
-ok = liq[0][np.clip(np.round(sy).astype(int), 0, YN - 1), np.clip(np.round(sz).astype(int), 0, ZN - 1)]
-pos = np.c_[np.zeros(ok.sum()), np.clip(np.round(sy[ok]), 0, YN - 1), np.clip(np.round(sz[ok]), 0, ZN - 1)]
+CLOUD = int(sys.argv[4]) if len(sys.argv) > 4 else 0                      # N > 0: a random point cloud of N seeds, uniform over the liquid of the inlet plane (like ParaView's seed type "Point Cloud"); fixed random generator (seed 1)
+if CLOUD:
+    rng = np.random.default_rng(1)
+    pts = []
+    while len(pts) < CLOUD:
+        y_, z_ = rng.uniform(0, YN - 1), rng.uniform(0, ZN - 1)
+        if liq[0][int(round(y_)), int(round(z_))]:
+            pts.append((y_, z_))
+    pos = np.c_[np.zeros(CLOUD), np.array(pts)]
+else:
+    sy, sz = np.meshgrid(np.arange(0, YN, SEED), np.arange(0, ZN, SEED), indexing="ij")
+    ok = liq[0][np.clip(np.round(sy).astype(int), 0, YN - 1), np.clip(np.round(sz).astype(int), 0, ZN - 1)]
+    pos = np.c_[np.zeros(ok.sum()), np.clip(np.round(sy[ok]), 0, YN - 1), np.clip(np.round(sz[ok]), 0, ZN - 1)]
 n = len(pos)
 
 
@@ -157,6 +170,6 @@ fig.text((M + ref_w / 2) / W_PX, (H_PX - 25) / H_PX, "Saliba et al., Fig. 4 (a),
 fig.text((sim_left + sim_w / 2) / W_PX, (H_PX - 28) / H_PX,
          f"Simulation ({label}, iteration {ITER}): streamlines seeded on the inlet plane x = 1 and followed to the outlet ({XN * DX:.1f} mm)\n1 ml/min, projected on the transverse plane",
          color="white", ha="center", va="center", fontsize=11)
-out = os.path.join(HERE, f"xs1_fig4_inlet_compare_iter{ITER:06d}_{n}seeds.png")
+out = os.path.join(HERE, f"xs1_fig4_inlet_compare_iter{ITER:06d}_{n}seeds{'_cloud' if CLOUD else ''}.png")
 fig.savefig(out, dpi=DPI, facecolor=BG)
 print("wrote", out)

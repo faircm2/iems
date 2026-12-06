@@ -93,7 +93,7 @@ def main():
         p = np.polyfit(np.log10(x), np.log10(y), 1)
         xs = np.logspace(np.log10(min(x)), np.log10(max(x)), 50)
         ax.plot(xs, 10 ** np.polyval(p, np.log10(xs)), "k--", lw=1.5,
-                label="best fit: t ~ %s^%.2f" % (label_sym, p[0]))
+                label="best fit")
 
     # plot 1: lattice size, 1024 ranks only
     fig, ax = plt.subplots(figsize=(8, 8))
@@ -104,7 +104,7 @@ def main():
     fit_line(ax, x, y, "D")
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("DEFAULT_D_ND (cells across the channel; lattice 2 D x D x D)")
-    ax.set_ylabel("wall time / iter (s)")
+    ax.set_ylabel("wall clock time / iter (s)")
     ax.set_title("Variation wall time/iter for various lattice sizes, 1024 ranks")
     ax.legend(); ax.grid(alpha=0.25); ax.set_box_aspect(1)
     fig.tight_layout()
@@ -116,7 +116,7 @@ def main():
     for k, nr in enumerate(ranks):
         rs = [r for r in rows if r["ranks"] == nr and r["D"] == 384]
         ax.scatter([nr] * len(rs), [r["s_per_iter"] for r in rs], s=45, color=colors[k % len(colors)],
-                   edgecolor="black", linewidth=0.5)
+                   edgecolor="black", linewidth=0.5, label="%d ranks" % nr)
         x += [nr] * len(rs)
         y += [r["s_per_iter"] for r in rs]
     fit_line(ax, x, y, "ranks")
@@ -124,7 +124,7 @@ def main():
     ax.set_xticks(ranks); ax.set_xticklabels([str(n) for n in ranks])
     ax.minorticks_off()
     ax.set_xlabel("number of MPI ranks")
-    ax.set_ylabel("wall time / iter (s)")
+    ax.set_ylabel("wall clock time / iter (s)")
     ax.set_title("Wall time/iter vs number of MPI ranks (lattice 768 x 384 x 384)")
     ax.legend(); ax.grid(alpha=0.25); ax.set_box_aspect(1)
     fig.tight_layout()

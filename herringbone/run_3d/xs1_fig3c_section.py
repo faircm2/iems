@@ -1,8 +1,8 @@
 """Surface-to-volume ratio along one 3 mm section of the channel, in the style of Saliba Fig. 3c (15 points about 0.2 mm apart), for every possible position of the section.
 S_v per slab (11 cells = 0.206 mm, 15 slabs = 3.09 mm): film surface area / liquid volume under the surface down to the floor (height-field method of xs1_fig3c.py).
 The sections are compared with his numbers (mean 3709 m^2/m^3, relative standard deviation < 5 %); ranking: |mean - 3709| / 3709 + relative std.
-Only sections that lie inside a groove train (train 1 x53-261, train 2 x315-523) contain about five chevrons like his; the scan covers all positions.
-Usage (PC, herringbone\\run_3d):  python xs1_fig3c_section.py fields3d_W7/fields3d_iter_019222.npz "W=7, job 8866565"
+Only sections that lie inside a groove sequence (train 1 x53-261, train 2 x315-523) contain about five chevrons like his; the scan covers all positions.
+Usage (PC, herringbone\\run_3d):  python xs1_fig3c_section.py fields3d_W7/fields3d_iter_019222.npz "W=7, run 8866565"
 Writes xs1_fig3c_scan_iterNNNNNN.png (mean and relative std against the start of the section), xs1_fig3c_section_iterNNNNNN_xSTART.png for the best sections.
 """
 import os
@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from herringbone_idealised import Herringbone, herringbone_mask
 
 path = sys.argv[1]
-label = sys.argv[2] if len(sys.argv) > 2 else "W=7, job 8866565"
+label = sys.argv[2] if len(sys.argv) > 2 else "W=7, run 8866565"
 ITER = int(path[-10:-4])
 phi = np.load(path)["phi"].astype(np.float64)
 XN, YN, ZN = phi.shape
@@ -61,7 +61,7 @@ print(f"{path}: {label}; section = {NSLAB} slabs of {SLAB} cells = {NSLAB * SLAB
 in_train = lambda s: (53 <= s and s + NSLAB * SLAB <= 262) or (315 <= s and s + NSLAB * SLAB <= 524)
 cand = [r for r in rows if in_train(r[0])]
 rank = sorted(cand, key=lambda r: abs(r[2] - 3709) / 3709 + r[3] / 100)
-print("sections inside a groove train, best match to his numbers first:")
+print("sections inside a groove sequence, best match to his numbers first:")
 for r in rank[:6]:
     print(f"  start x = {int(r[0]):3d} cells ({r[1]:.2f} mm): mean {r[2]:.0f} m2/m3, relative std {r[3]:.1f} %")
 
@@ -75,7 +75,7 @@ for a in axs:
         a.axvspan(lo * DX, (hi - NSLAB * SLAB) * DX, color="#fdd49e", alpha=0.4, lw=0)
     a.grid(alpha=0.3)
     a.legend(loc="upper right")
-axs[0].set(ylabel="mean S_v of the 3 mm section (m$^2$/m$^3$)", title=f"{label}, iteration {ITER}: S_v of a 3 mm section against its start\n(shaded: whole section inside a groove train)")
+axs[0].set(ylabel="mean S_v of the 3 mm section (m$^2$/m$^3$)", title=f"{label}, iteration {ITER}: S_v of a 3 mm section against its start\n(shaded: whole section inside a groove sequence)")
 axs[1].set(ylabel="relative std (%)", xlabel="start of the 3 mm section, x (mm)")
 fig.savefig(os.path.join(HERE, f"xs1_fig3c_scan_iter{ITER:06d}.png"), dpi=110)
 
