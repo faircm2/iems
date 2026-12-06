@@ -56,17 +56,17 @@ class LBMPlotter:
         x_min, x_max = ax_standalone.get_xlim()
         ax_standalone.set_xlim(x_min, x_max + 0.1*(x_max-x_min))
         
-        # Save standalone plot with unique filename
+        # Save standalone plot
         images_dir = os.path.join(self.script_dir, "FreesurfaceImages")
         os.makedirs(images_dir, exist_ok=True)
-        # Differentiate u_x and u_y explicitly
+        # u_x and u_y
         filename = f"{self.SCRIPT_FILENAME}_{self.USE_CASE_TAG}_{title}_{max(listIterations[-1], self.TOTAL_ITERATIONS):0{self.FILENAME_PADDING_WIDTH}d}.png"
         save_path = os.path.join(images_dir, filename)
         fig_standalone.savefig(save_path, dpi=300, bbox_inches='tight')
         self.debug_log('INIT', 'Saved amplitude plot: %s', save_path)
         plt.close(fig_standalone)
 
-        # Plot on provided ax for subplot grid
+        # Plot on ax
         for iteration, combined_u_ckl in u_full_range.items():
             u = combined_u_ckl[nx, 1:ny + 1]
             ax1.plot(u, axis, label=f"t={iteration}")
@@ -108,7 +108,7 @@ class LBMPlotter:
 
         ax1.legend(loc='best')  # Add legend to distinguish the three lines
 
-        # Save in same directory as the script
+        # Save in script dir
         filename = f"{self.SCRIPT_FILENAME}_{self.USE_CASE_TAG}_density_profile_{iteration:0{self.FILENAME_PADDING_WIDTH}d}.png"
         save_path = os.path.join(self.IMAGES_SUBDIR, filename)
 
@@ -140,7 +140,7 @@ class LBMPlotter:
 
         ax1.legend(loc='best')  # Add legend
 
-        # Save in same directory as the script
+        # Save in script dir
         filename = f"{self.SCRIPT_FILENAME}_{self.USE_CASE_TAG}_density_profile_transition_{iteration:0{self.FILENAME_PADDING_WIDTH}d}.png"
         save_path = os.path.join(self.IMAGES_SUBDIR, filename)
 
@@ -185,7 +185,7 @@ class LBMPlotter:
         #cbar.set_ticks([min, (min + max) / 2, max])  
         cbar.set_ticks(np.linspace(min, max, 3)) 
 
-        # Save in same directory as the script
+        # Save in script dir
         filename = f"{self.SCRIPT_FILENAME}_{self.USE_CASE_TAG}_density_mapExt_{self.iteration:0{self.FILENAME_PADDING_WIDTH}d}.png"
         save_path = os.path.join(self.IMAGES_SUBDIR, filename)
 
@@ -251,7 +251,7 @@ class LBMPlotter:
 
         ax.figure.savefig(save_path, dpi=300, bbox_inches='tight')
         self.debug_log('INIT', 'Saved density_map_standalone: %s', save_path)
-        plt.close(fig)  # Close to prevent memory leaks
+        plt.close(fig) 
     
 
     # 2D Velocity map
@@ -268,9 +268,9 @@ class LBMPlotter:
         # Save standalone plot
         images_dir = os.path.join(self.script_dir, "FreesurfaceImages")
         os.makedirs(images_dir, exist_ok=True)
-        # Use TOTAL_ITERATIONS for consistency if _iteration is negative
+        # Use TOTAL_ITERATIONS if _iteration is negative
         iteration_str = f"{max(_iteration, self.TOTAL_ITERATIONS):0{self.FILENAME_PADDING_WIDTH}d}"
-        # Simplify title for filename (e.g., 'Velocity_ux' or 'Velocity_uy')
+        # Simplify title for filename
         simplified_title = title.replace('Velocity [u$_x$] map', 'velocity_ux').replace('Velocity [u$_y$] map', 'velocity_uy')
         filename = f"{self.SCRIPT_FILENAME}_{self.USE_CASE_TAG}_{simplified_title}_{iteration_str}.png"
         save_path = os.path.join(images_dir, filename)
